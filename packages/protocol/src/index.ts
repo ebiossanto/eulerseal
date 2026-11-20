@@ -1,9 +1,19 @@
-import { createHash, randomBytes } from 'node:crypto';
-
 import { canonicalize, normalizeNfc } from './jcs.js';
 import { deriveCodeword } from './codeword.js';
+import { sha256WebCrypto, type Sha256 } from './hash.js';
+import { base64urlToBytes, bytesToBase64url, randomBytes, utf8 } from './encoding.js';
 
 export { canonicalize, normalizeNfc };
+export { sha256WebCrypto } from './hash.js';
+export type { Sha256 } from './hash.js';
+export {
+  base64urlToBytes,
+  bytesToBase64url,
+  bytesToHex,
+  hexToBytes,
+  randomBytes,
+  utf8,
+} from './encoding.js';
 export {
   CODEWORD_LENGTH,
   CODEWORD_MIN_DISTANCE,
@@ -39,16 +49,16 @@ export interface EulerSealEnvelope {
 }
 
 /** D = SHA-256("EulerSeal/1\0" || canonicalEnvelope) (PROTOCOL.md §3). */
-export function digestEnvelope(envelope: EulerSealEnvelope): Buffer {
-  return createHash('sha256')
-    .update(DOMAIN_SEPARATOR, 'utf8')
-    .update(canonicalize(envelope), 'utf8')
-    .digest();
+export async function digestEnvelope(
+  envelope: EulerSealEnvelope,
+  hash: Sha256 = sha256WebCrypto,
+): Promise<Uint8Array> {
+  return hash(utf8(DOMAIN_SEPARATOR + canonicalize(envelope)));
 }
 
 /** Challenge de 256 bits em base64url. Uso único, vinculado pelo servidor ao digest. */
 export function createChallenge(): string {
-  return randomBytes(32).toString('base64url');
+  return bytesToBase64url(randomBytes(32));
 }
 
 export function newEnvelope(params: {
@@ -75,6 +85,15 @@ const isNonEmptyString = (value: unknown): value is string =>
 
 const isSafeInt = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value);
+
+const isValidChallenge = (value: unknown): value is string => {
+  if (typeof value !== 'string') return false;
+  try {
+    return base64urlToBytes(value).length === 32;
+  } catch {
+    return false;
+  }
+};
 
 /**
  * Valida um envelope não confiável (vem de JSON.parse) e afunila o tipo.
@@ -106,9 +125,7 @@ export function validateEnvelope(value: unknown, now: number): asserts value is 
   if (!isSafeInt(amountMinor) || amountMinor < 0) throw new Error('Valor monetario invalido');
 
   const challenge = e['challenge'];
-  if (typeof challenge !== 'string' || Buffer.from(challenge, 'base64url').length !== 32) {
-    throw new Error('Challenge deve conter 32 bytes');
-  }
+  if (!isValidChallenge(challenge)) throw new Error('Challenge deve conter 32 bytes');
 
   const issuedAt = e['issued_at'];
   const expiresAt = e['expires_at'];
@@ -152,7 +169,7 @@ export interface SensoryCode {
  * codeword perceptual (RM(1,5)), não diretamente de bits adjacentes do digest.
  * Não é primitiva de segurança; é controle humano de detecção.
  */
-export function sensoryCode(digest: Buffer): SensoryCode {
+export function sensoryCode(digest: Uint8Array): SensoryCode {
   const codeword = deriveCodeword(digest);
   const cw = codeword.bits;
   const mesh = MESHES[field(cw, 0, 2) % MESHES.length];

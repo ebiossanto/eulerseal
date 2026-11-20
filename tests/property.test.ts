@@ -2,6 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   PROTOCOL_VERSION,
+  bytesToHex,
   codewordCatalog,
   deriveCodeword,
   digestEnvelope,
@@ -12,7 +13,8 @@ import {
   type EulerSealEnvelope,
 } from '../packages/protocol/src/index.js';
 
-const digestHex = (e: EulerSealEnvelope): string => digestEnvelope(e).toString('hex');
+const digestHex = async (e: EulerSealEnvelope): Promise<string> =>
+  bytesToHex(await digestEnvelope(e));
 
 const criticalArb = fc.record({
   amount_minor: fc.nat({ max: Number.MAX_SAFE_INTEGER }),
@@ -22,7 +24,7 @@ const criticalArb = fc.record({
 
 const digestArb = fc
   .array(fc.integer({ min: 0, max: 255 }), { minLength: 32, maxLength: 32 })
-  .map((bytes) => Buffer.from(bytes));
+  .map((bytes) => new Uint8Array(bytes));
 
 const envelopeFrom = (
   critical: CriticalPaymentFields,
@@ -40,21 +42,25 @@ const envelopeFrom = (
 });
 
 describe('propriedades do protocolo', () => {
-  it('mutação de qualquer campo crítico muda o digest', () => {
-    fc.assert(
-      fc.property(criticalArb, fc.nat({ max: Number.MAX_SAFE_INTEGER }), (critical, newAmount) => {
-        fc.pre(newAmount !== critical.amount_minor);
-        const base = envelopeFrom(critical);
-        expect(digestHex(envelopeFrom({ ...critical, amount_minor: newAmount }))).not.toBe(
-          digestHex(base),
-        );
-        expect(
-          digestHex(envelopeFrom({ ...critical, payee_id: `${critical.payee_id}!` })),
-        ).not.toBe(digestHex(base));
-        expect(
-          digestHex(envelopeFrom({ ...critical, currency: `${critical.currency}!` })),
-        ).not.toBe(digestHex(base));
-      }),
+  it('mutação de qualquer campo crítico muda o digest', async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        criticalArb,
+        fc.nat({ max: Number.MAX_SAFE_INTEGER }),
+        async (critical, newAmount) => {
+          fc.pre(newAmount !== critical.amount_minor);
+          const base = envelopeFrom(critical);
+          expect(await digestHex(envelopeFrom({ ...critical, amount_minor: newAmount }))).not.toBe(
+            await digestHex(base),
+          );
+          expect(
+            await digestHex(envelopeFrom({ ...critical, payee_id: `${critical.payee_id}!` })),
+          ).not.toBe(await digestHex(base));
+          expect(
+            await digestHex(envelopeFrom({ ...critical, currency: `${critical.currency}!` })),
+          ).not.toBe(await digestHex(base));
+        },
+      ),
     );
   });
 

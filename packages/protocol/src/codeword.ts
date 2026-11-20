@@ -39,7 +39,7 @@ function encodeRm1(msg: number): number {
   return cw >>> 0;
 }
 
-function readBits(buf: Buffer, start: number, n: number): number {
+function readBits(buf: Uint8Array, start: number, n: number): number {
   let x = 0;
   for (let i = 0; i < n; i += 1) {
     const p = start + i;
@@ -49,8 +49,8 @@ function readBits(buf: Buffer, start: number, n: number): number {
 }
 
 /** Deriva a codeword perceptual do digest SHA-256 (32 bytes). */
-export function deriveCodeword(digest: Buffer): Codeword {
-  if (!Buffer.isBuffer(digest) || digest.length !== 32) {
+export function deriveCodeword(digest: Uint8Array): Codeword {
+  if (digest.length !== 32) {
     throw new TypeError('digest SHA-256 requerido');
   }
   const selector = readBits(digest, 0, RM_M + 1);

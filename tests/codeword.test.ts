@@ -25,7 +25,7 @@ describe('codeword perceptual v1 (RM(1,5))', () => {
   });
 
   it('derivação é determinística e versionada', () => {
-    const digest = Buffer.alloc(32, 0xab);
+    const digest = new Uint8Array(32).fill(0xab);
     const a = deriveCodeword(digest);
     const b = deriveCodeword(digest);
     expect(a).toEqual(b);
@@ -33,7 +33,7 @@ describe('codeword perceptual v1 (RM(1,5))', () => {
   });
 
   it('rejeita digest que não seja SHA-256 de 32 bytes', () => {
-    expect(() => deriveCodeword(Buffer.alloc(16))).toThrow(TypeError);
+    expect(() => deriveCodeword(new Uint8Array(16))).toThrow(TypeError);
   });
 
   it('seletores distintos produzem codewords distantes', () => {

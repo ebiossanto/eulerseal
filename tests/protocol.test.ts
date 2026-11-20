@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   ENVELOPE_TTL_SECONDS,
   PROTOCOL_VERSION,
+  base64urlToBytes,
+  bytesToHex,
   canonicalize,
   createChallenge,
   digestEnvelope,
@@ -23,7 +25,8 @@ const envelope = (overrides: Partial<EulerSealEnvelope> = {}): EulerSealEnvelope
   ...overrides,
 });
 
-const digestHex = (e: EulerSealEnvelope): string => digestEnvelope(e).toString('hex');
+const digestHex = async (e: EulerSealEnvelope): Promise<string> =>
+  bytesToHex(await digestEnvelope(e));
 
 describe('canonicalização', () => {
   it('independe da ordem das chaves', () => {
@@ -36,22 +39,24 @@ describe('canonicalização', () => {
 });
 
 describe('digest do envelope', () => {
-  it('muda quando um campo crítico muda', () => {
+  it('muda quando um campo crítico muda', async () => {
     const first = envelope();
     const second = envelope({
       critical: { amount_minor: 8_145_000, currency: 'BRL', payee_id: 'SYNTHETIC-001' },
     });
-    expect(digestHex(first)).not.toBe(digestHex(second));
+    expect(await digestHex(first)).not.toBe(await digestHex(second));
   });
 
-  it('muda quando o challenge muda', () => {
-    expect(digestHex(envelope())).not.toBe(digestHex(envelope({ challenge: createChallenge() })));
+  it('muda quando o challenge muda', async () => {
+    expect(await digestHex(envelope())).not.toBe(
+      await digestHex(envelope({ challenge: createChallenge() })),
+    );
   });
 });
 
 describe('challenge', () => {
   it('possui 256 bits', () => {
-    expect(Buffer.from(createChallenge(), 'base64url')).toHaveLength(32);
+    expect(base64urlToBytes(createChallenge())).toHaveLength(32);
   });
 
   it('rejeita challenge malformado', () => {
@@ -184,8 +189,8 @@ describe('novo envelope', () => {
 });
 
 describe('selo sensorial', () => {
-  it('é determinístico e topologicamente válido', () => {
-    const d = digestEnvelope(envelope());
+  it('é determinístico e topologicamente válido', async () => {
+    const d = await digestEnvelope(envelope());
     const code = sensoryCode(d);
     expect(code).toEqual(sensoryCode(d));
     expect(code.chi).toBe(2);
@@ -193,6 +198,6 @@ describe('selo sensorial', () => {
   });
 
   it('rejeita digest que não seja SHA-256 de 32 bytes', () => {
-    expect(() => sensoryCode(Buffer.alloc(16))).toThrow(TypeError);
+    expect(() => sensoryCode(new Uint8Array(16))).toThrow(TypeError);
   });
 });
