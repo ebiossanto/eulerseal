@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode-go/deepseek-v4-pro",
+  "default_agent": "eulerseal",
+  "autoupdate": true,
+  "permission": {
+    "edit": "allow",
+    "shell": "ask"
+  },
+  "agents": {
+    "eulerseal": {
+      "description": "Primary implementation agent for the EulerSeal secure confirmation platform",
+      "mode": "primary",
+      "model": "opencode-go/deepseek-v4-pro"
+    }
+  }
+}

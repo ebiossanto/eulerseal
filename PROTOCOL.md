@@ -1,0 +1,60 @@
+# Protocolo EulerSeal/1
+
+## 1. Envelope
+Campos mínimos:
+
+```json
+{
+  "v": 1,
+  "rp": "tesouraria.exemplo.br",
+  "action": "payment.approve",
+  "subject": "invoice-9841",
+  "critical": {"amount_minor": 1845000, "currency": "BRL", "payee_id": "..."},
+  "challenge": "base64url(32 bytes)",
+  "issued_at": 1795046400,
+  "expires_at": 1795046700
+}
+```
+
+## 2. Canonicalização
+O protótipo implementa JSON canônico simplificado: chaves ordenadas, inteiros seguros, strings Unicode NFC e proibição de `null`, floats e chaves duplicadas. Produção deve adotar RFC 8785 (JCS) ou CBOR determinístico e publicar vetores oficiais.
+
+## 3. Digest
+`D = SHA-256("EulerSeal/1\0" || canonicalEnvelope)`.
+
+## 4. Binding de autenticação
+O servidor mantém `challenge -> D, rp, expires_at, estado`. A aprovação WebAuthn só é aceita se:
+- challenge coincide;
+- `origin` e RP ID esperados;
+- operação não expirou;
+- contador/flags e política do autenticador são válidos;
+- desafio não foi consumido;
+- recibo inclui exatamente D.
+
+## 5. Código sensorial
+O digest não é reduzido a um único sólido. Ele alimenta atributos independentes:
+- família de malha;
+- três landmarks não colineares;
+- permutação de paleta com contraste;
+- padrão de pulsos;
+- contorno melódico relativo;
+- ritmo.
+
+A versão 1 produz um vetor de 30 bits observáveis, distribuídos entre modalidades. Isso não equivale a 30 bits de segurança humana. A segurança criptográfica continua no digest e na assinatura; o código sensorial é um controle de detecção.
+
+## 6. Distância
+Para um catálogo futuro, selecionar codewords por busca gulosa ou código corretor de erros com distância de Hamming mínima >= 10. Os landmarks e o áudio devem ser derivados da codeword, não diretamente de bits adjacentes do hash. Isso torna variações perceptuais mais separadas.
+
+## 7. Invariante topológico
+Cada malha do catálogo deve satisfazer:
+- conectividade;
+- faces não degeneradas;
+- cada aresta em exatamente duas faces;
+- orientação consistente;
+- `chi = V-E+F = 2` para gênero zero;
+- ausência de autointerseção no modelo geométrico publicado.
+
+Falha em qualquer invariante produz `RENDER_INVALID`, nunca um selo parcial.
+
+## 8. Recibo
+O recibo assinado contém: versão, digest, identidade da RP, ação, instante, credential ID pseudonimizado, resultado e identificador da política. Use COSE_Sign1 ou JWS com chave rotacionável e cadeia de auditoria.
