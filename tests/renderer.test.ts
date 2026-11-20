@@ -44,4 +44,23 @@ describe('certificado de malha', () => {
     expect(cert.twoFacesPerEdge).toBe(false);
     expect(cert.valid).toBe(false);
   });
+
+  it('falha quando a orientação é inconsistente (face invertida)', () => {
+    const flipped: Mesh = {
+      ...tetrahedron,
+      faces: [
+        [0, 2, 1],
+        [0, 3, 1],
+        [0, 3, 2],
+        [1, 2, 3],
+      ],
+    };
+    const cert = certifyMesh(flipped);
+    expect(cert.oriented).toBe(false);
+    expect(cert.validFaces).toBe(true);
+    expect(cert.connected).toBe(true);
+    expect(cert.twoFacesPerEdge).toBe(true);
+    expect(cert.chi).toBe(2);
+    expect(cert.valid).toBe(false);
+  });
 });

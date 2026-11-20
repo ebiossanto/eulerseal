@@ -66,7 +66,7 @@ Cada malha do catálogo deve satisfazer:
 - `chi = V-E+F = 2` para gênero zero;
 - ausência de autointerseção no modelo geométrico publicado.
 
-Falha em qualquer invariante produz `RENDER_INVALID`, nunca um selo parcial.
+Falha em qualquer invariante produz `RENDER_INVALID`, nunca um selo parcial. `certifyMesh` em `packages/renderer` já verifica faces válidas, conectividade, duas faces por aresta, orientação consistente e `chi = 2`; a ausência de autointerseção depende do modelo geométrico publicado.
 
 ## 8. Recibo
 
