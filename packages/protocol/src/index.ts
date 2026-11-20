@@ -59,23 +59,52 @@ export function newEnvelope(params: {
   };
 }
 
-/** Levanta erro em qualquer violação; retorna void quando válido. */
-export function validateEnvelope(envelope: EulerSealEnvelope, now: number): void {
-  // Defesa em profundidade: o envelope chega de JSON.parse e pode violar o tipo em runtime.
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  if (envelope.v !== PROTOCOL_VERSION) throw new Error('versao');
-  if (!envelope.rp || !envelope.action || !envelope.subject) throw new Error('campos');
-  if (!Number.isSafeInteger(envelope.critical.amount_minor) || envelope.critical.amount_minor < 0) {
-    throw new Error('Valor monetario invalido');
-  }
-  if (Buffer.from(envelope.challenge, 'base64url').length !== 32) {
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0;
+
+const isSafeInt = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value);
+
+/**
+ * Valida um envelope não confiável (vem de JSON.parse) e afunila o tipo.
+ * Rejeita campos null/vazios; qualquer violação levanta erro.
+ */
+export function validateEnvelope(value: unknown, now: number): asserts value is EulerSealEnvelope {
+  if (typeof value !== 'object' || value === null) throw new Error('envelope invalido');
+  const e = value as Record<string, unknown>;
+
+  if (e['v'] !== PROTOCOL_VERSION) throw new Error('versao');
+
+  const rp = e['rp'];
+  const action = e['action'];
+  const subject = e['subject'];
+  if (!isNonEmptyString(rp)) throw new Error('rp invalido');
+  if (!isNonEmptyString(action)) throw new Error('acao invalida');
+  if (!isNonEmptyString(subject)) throw new Error('subject invalido');
+
+  const critical = e['critical'];
+  if (typeof critical !== 'object' || critical === null) throw new Error('critical invalido');
+  const c = critical as Record<string, unknown>;
+
+  const currency = c['currency'];
+  const payeeId = c['payee_id'];
+  if (!isNonEmptyString(currency)) throw new Error('moeda invalida');
+  if (!isNonEmptyString(payeeId)) throw new Error('favorecido invalido');
+
+  const amountMinor = c['amount_minor'];
+  if (!isSafeInt(amountMinor) || amountMinor < 0) throw new Error('Valor monetario invalido');
+
+  const challenge = e['challenge'];
+  if (typeof challenge !== 'string' || Buffer.from(challenge, 'base64url').length !== 32) {
     throw new Error('Challenge deve conter 32 bytes');
   }
-  if (envelope.issued_at > now + 30) throw new Error('issued_at no futuro');
-  if (envelope.expires_at < now) throw new Error('Envelope expirado');
-  if (envelope.expires_at - envelope.issued_at > ENVELOPE_TTL_SECONDS) {
-    throw new Error('Validade excede 300 s');
-  }
+
+  const issuedAt = e['issued_at'];
+  const expiresAt = e['expires_at'];
+  if (!isSafeInt(issuedAt) || !isSafeInt(expiresAt)) throw new Error('tempo invalido');
+  if (issuedAt > now + 30) throw new Error('issued_at no futuro');
+  if (expiresAt < now) throw new Error('Envelope expirado');
+  if (expiresAt - issuedAt > ENVELOPE_TTL_SECONDS) throw new Error('Validade excede 300 s');
 }
 
 const MESHES: ReadonlyArray<{

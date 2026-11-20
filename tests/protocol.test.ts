@@ -108,6 +108,50 @@ describe('validação de envelope', () => {
   });
 });
 
+describe('rejeita campos null/vazios', () => {
+  const now = 1_795_046_401;
+
+  it('rejeita envelope não objeto', () => {
+    expect(() => {
+      validateEnvelope(null, now);
+    }).toThrow('envelope invalido');
+    expect(() => {
+      validateEnvelope('x', now);
+    }).toThrow('envelope invalido');
+  });
+
+  it('rejeita rp vazio', () => {
+    expect(() => {
+      validateEnvelope(envelope({ rp: '' }), now);
+    }).toThrow('rp invalido');
+  });
+
+  it('rejeita moeda vazia', () => {
+    expect(() => {
+      validateEnvelope(
+        envelope({ critical: { amount_minor: 1, currency: '', payee_id: 'SYNTHETIC-001' } }),
+        now,
+      );
+    }).toThrow('moeda invalida');
+  });
+
+  it('rejeita favorecido vazio', () => {
+    expect(() => {
+      validateEnvelope(
+        envelope({ critical: { amount_minor: 1, currency: 'BRL', payee_id: '' } }),
+        now,
+      );
+    }).toThrow('favorecido invalido');
+  });
+
+  it('rejeita critical null', () => {
+    const bad = { ...envelope(), critical: null };
+    expect(() => {
+      validateEnvelope(bad, now);
+    }).toThrow('critical invalido');
+  });
+});
+
 describe('novo envelope', () => {
   it('expira em 300 segundos', () => {
     const e = newEnvelope({
