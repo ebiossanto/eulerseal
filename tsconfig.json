@@ -5,8 +5,6 @@
   "references": [
     { "path": "./packages/protocol" },
     { "path": "./packages/renderer" },
-    { "path": "./packages/receipts" },
-    { "path": "./apps/web" },
-    { "path": "./apps/mobile" }
+    { "path": "./packages/receipts" }
   ]
 }

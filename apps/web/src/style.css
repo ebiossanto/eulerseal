@@ -1,0 +1,97 @@
+:root {
+  color-scheme: dark;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #0f1220;
+  color: #e6e9f2;
+}
+
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+header h1 {
+  margin: 0 0 0.25rem;
+}
+
+header p {
+  color: #9aa3bd;
+  margin: 0 0 1.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: #171b2c;
+  border: 1px solid #2a3050;
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.card h2 {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+}
+
+.card.tampered {
+  border-color: #b4552d;
+}
+
+dl {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+}
+
+dt {
+  color: #9aa3bd;
+}
+
+dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.seal-row {
+  display: flex;
+  justify-content: center;
+  margin: 0.5rem 0;
+}
+
+.seal {
+  width: 160px;
+  height: 160px;
+}
+
+.meta {
+  color: #9aa3bd;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.digest {
+  display: block;
+  text-align: center;
+  color: #7ee0c3;
+  font-size: 0.75rem;
+  margin-top: 0.75rem;
+  word-break: break-all;
+}

@@ -13,16 +13,18 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "tsc --build",
+    "build": "tsc --build && npm run build -w @eulerseal/app-web -w @eulerseal/app-mobile",
     "clean": "node scripts/clean.mjs",
     "demo": "npm run build && node scripts/demo.mjs",
+    "dev:web": "npm run dev -w @eulerseal/app-web",
+    "dev:mobile": "npm run dev -w @eulerseal/app-mobile",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint \"packages/**/*.ts\" \"apps/**/*.ts\" \"tests/**/*.ts\" --max-warnings=0",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "typecheck": "tsc --build --pretty false",
+    "typecheck": "tsc --build --pretty false && npm run typecheck -w @eulerseal/app-web -w @eulerseal/app-mobile",
     "check": "npm run format:check && npm run typecheck && npm run lint && npm test && npm run build"
   },
   "devDependencies": {

@@ -22,21 +22,26 @@ A fórmula de Euler deixa de ser “prova da senha” e passa a ser um **invaria
 
 ```bash
 npm install
-npm run check   # format + typecheck + lint + test + build
-npm test        # apenas testes
-npm run demo    # demonstração com dados sintéticos
+npm run check     # format + typecheck + lint + test + build
+npm test          # apenas testes
+npm run demo      # demonstração CLI com dados sintéticos
+npm run dev:web   # demo web (Vite) em http://localhost:5173
 ```
 
 Requer Node.js 20+.
 
+A demo web (`apps/web`) mostra duas operações sintéticas com o mesmo challenge — uma
+autêntica e outra com o valor crítico adulterado — e calcula o digest no navegador via
+Web Crypto, produzindo o mesmo resultado que o Node (verificado pelo vetor dourado).
+
 ## Estrutura (monorepo TypeScript)
 
-- `packages/protocol`: envelope, canonicalização, digest, challenge e codeword sensorial.
-- `packages/renderer`: renderização e certificação topológica da malha (invariantes de integridade).
+- `packages/protocol`: envelope, canonicalização (RFC 8785 JCS), digest cross-runtime (Web Crypto), challenge e codeword perceptual (RM 1,5).
+- `packages/renderer`: certificação topológica da malha (faces, conectividade, orientação, chi = 2).
 - `packages/receipts`: recibos assinados COSE_Sign1/JWS (interfaces; implementação futura).
-- `apps/web`: demostração de relying party e cerimônia WebAuthn.
-- `apps/mobile`: segundo canal independente (PWA).
-- `tests/`: testes Vitest e `tests/vectors` com vetores dourados cross-runtime.
+- `apps/web`: demo local (Vite) com duas operações sintéticas.
+- `apps/mobile`: segundo canal independente (PWA; esqueleto).
+- `tests/`: testes Vitest, property-based (fast-check) e `tests/vectors` com vetores dourados cross-runtime.
 
 ## Conteúdo
 
