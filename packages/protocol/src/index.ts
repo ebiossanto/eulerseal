@@ -1,8 +1,19 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 import { canonicalize, normalizeNfc } from './jcs.js';
+import { deriveCodeword } from './codeword.js';
 
 export { canonicalize, normalizeNfc };
+export {
+  CODEWORD_LENGTH,
+  CODEWORD_MIN_DISTANCE,
+  CODEWORD_VERSION,
+  codewordCatalog,
+  deriveCodeword,
+  hammingDistance,
+  minimumDistance,
+} from './codeword.js';
+export type { Codeword } from './codeword.js';
 
 export const PROTOCOL_VERSION = 1 as const;
 export const DOMAIN_SEPARATOR = 'EulerSeal/1\0';
@@ -118,13 +129,12 @@ const MESHES: ReadonlyArray<{
   { name: 'icosa', V: 12, E: 30, F: 20 },
 ];
 
-function bits(buf: Buffer, start: number, n: number): number {
-  let x = 0;
-  for (let i = 0; i < n; i += 1) {
-    const p = start + i;
-    x = (x << 1) | (((buf[p >> 3] ?? 0) >> (7 - (p & 7))) & 1);
+function field(cw: number, start: number, width: number): number {
+  let value = 0;
+  for (let i = 0; i < width; i += 1) {
+    value = (value << 1) | ((cw >>> (start + i)) & 1);
   }
-  return x;
+  return value;
 }
 
 export interface SensoryCode {
@@ -138,21 +148,22 @@ export interface SensoryCode {
 }
 
 /**
- * Codeword sensorial v1 (PROTOCOL.md §5): 30 bits observáveis derivados do digest.
+ * Codeword sensorial v1 (PROTOCOL.md §5): 30 bits observáveis derivados da
+ * codeword perceptual (RM(1,5)), não diretamente de bits adjacentes do digest.
  * Não é primitiva de segurança; é controle humano de detecção.
  */
 export function sensoryCode(digest: Buffer): SensoryCode {
-  if (!Buffer.isBuffer(digest) || digest.length !== 32)
-    throw new TypeError('digest SHA-256 requerido');
-  const mesh = MESHES[bits(digest, 0, 2) % MESHES.length];
+  const codeword = deriveCodeword(digest);
+  const cw = codeword.bits;
+  const mesh = MESHES[field(cw, 0, 2) % MESHES.length];
   if (mesh === undefined) throw new Error('malha indisponivel');
   return {
     version: 1,
     mesh: mesh.name,
-    landmarks: [bits(digest, 2, 5), bits(digest, 7, 5), bits(digest, 12, 5)],
-    palette: bits(digest, 17, 4),
-    pulse: bits(digest, 21, 5),
-    melody: bits(digest, 26, 4),
+    landmarks: [field(cw, 2, 5), field(cw, 7, 5), field(cw, 12, 5)],
+    palette: field(cw, 17, 4),
+    pulse: field(cw, 21, 5),
+    melody: field(cw, 26, 4),
     chi: mesh.V - mesh.E + mesh.F,
   };
 }

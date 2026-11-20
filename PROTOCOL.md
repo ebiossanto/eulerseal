@@ -49,9 +49,11 @@ O digest não é reduzido a um único sólido. Ele alimenta atributos independen
 
 A versão 1 produz um vetor de 30 bits observáveis, distribuídos entre modalidades. Isso não equivale a 30 bits de segurança humana. A segurança criptográfica continua no digest e na assinatura; o código sensorial é um controle de detecção.
 
+A codeword perceptual v1 é derivada do digest via Reed-Muller RM(1,5): um seletor de 6 bits do digest é espalhado em uma codeword de 32 bits, e os atributos (malha, landmarks, paleta, pulsos, melodia) são lidos dessa codeword — nunca de bits adjacentes do hash.
+
 ## 6. Distância
 
-Para um catálogo futuro, selecionar codewords por busca gulosa ou código corretor de erros com distância de Hamming mínima >= 10. Os landmarks e o áudio devem ser derivados da codeword, não diretamente de bits adjacentes do hash. Isso torna variações perceptuais mais separadas.
+A codeword perceptual v1 usa RM(1,5): 64 codewords de 32 bits com distância mínima de Hamming 16 (>= 10 exigido). O teste automatizado (`tests/codeword.test.ts`) verifica a distância mínima do catálogo. Ao projetar os 30 bits observáveis, a distância mínima cai no máximo para 14, permanecendo >= 10.
 
 ## 7. Invariante topológico
 
