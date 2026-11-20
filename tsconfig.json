@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["tests/**/*.ts"],
+  "references": [
+    { "path": "./packages/protocol" },
+    { "path": "./packages/renderer" },
+    { "path": "./packages/receipts" },
+    { "path": "./apps/web" },
+    { "path": "./apps/mobile" }
+  ]
+}

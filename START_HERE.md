@@ -1,5 +1,20 @@
 # Comece aqui
 
+## Windows (PowerShell)
+
+Pré-requisitos: Node.js 20+, Git e OpenCode (`npm install -g opencode-ai`).
+
+```powershell
+cd eulerseal_v2
+npm install
+npm run check
+opencode
+```
+
+Se o PowerShell bloquear scripts (`npm.ps1`), a política de execução do usuário
+deve estar em `RemoteSigned`:
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
 ## Linux, macOS ou WSL2
 
 ```bash

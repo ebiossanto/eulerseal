@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # EulerSeal + OpenCode workspace bootstrap
-# Supported: Ubuntu/Debian, WSL2, macOS. Requires Bash 4+, Git, Node.js 20+ and npm.
+# Supported: Ubuntu/Debian, WSL2, macOS, Windows (Git Bash). Requires Bash 4+, Git, Node.js 20+ and npm.
 set -Eeuo pipefail
 IFS=$'\n\t'
 
@@ -87,7 +87,8 @@ check_platform() {
   os="$(uname -s)"
   case "$os" in
     Linux|Darwin) ;;
-    *) die "Sistema nao suportado diretamente: $os. No Windows use WSL2/Ubuntu." ;;
+    MINGW*|MSYS*|CYGWIN*) log "Ambiente Windows (Git Bash) detectado." ;;
+    *) die "Sistema nao suportado diretamente: $os. No Windows use Git Bash, WSL2 ou Ubuntu." ;;
   esac
 
   if [[ -r /proc/version ]] && grep -qi microsoft /proc/version; then

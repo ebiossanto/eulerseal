@@ -1,9 +1,11 @@
 # Modelo de ameaças
 
 ## Ativos
+
 Conteúdo da operação, intenção do usuário, credencial WebAuthn, chave de recibo, challenge e registro de auditoria.
 
 ## Ameaças e controles
+
 - **Phishing de origem:** RP ID e origin validados por WebAuthn; domínio entra no envelope.
 - **Alteração de valor/destino:** campos críticos entram no digest e são mostrados em texto e selo.
 - **Replay:** challenge de 256 bits, expiração de 5 minutos e consumo único.
@@ -16,4 +18,5 @@ Conteúdo da operação, intenção do usuário, credencial WebAuthn, chave de r
 - **Downgrade:** versão e política assinadas; rejeitar versão desconhecida.
 
 ## Limites
+
 Não protege contra coerção, dispositivo completamente controlado, engenharia social sem inspeção, malware em todos os canais ou chave do servidor comprometida.

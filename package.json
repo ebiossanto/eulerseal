@@ -1,11 +1,38 @@
 {
-  "name": "eulerseal-v2",
+  "name": "eulerseal",
   "version": "0.1.0",
+  "private": true,
+  "description": "Confirmacao multissensorial vinculada ao conteudo para operacoes de alto risco",
   "type": "module",
-  "scripts": {
-    "test": "node --test"
-  },
+  "packageManager": "npm@10",
   "engines": {
     "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc --build",
+    "clean": "node scripts/clean.mjs",
+    "demo": "npm run build && node scripts/demo.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint \"packages/**/*.ts\" \"apps/**/*.ts\" \"tests/**/*.ts\" --max-warnings=0",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --build --pretty false",
+    "check": "npm run format:check && npm run typecheck && npm run lint && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^22.0.0",
+    "@vitest/coverage-v8": "^5.1.1",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^5.1.1"
   }
 }

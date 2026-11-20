@@ -1,0 +1,28 @@
+{
+  "description": "Vetores dourados EulerSeal/1 — valores fixos para comparação entre runtimes (Node e navegador). Dados estritamente sintéticos.",
+  "envelope": {
+    "v": 1,
+    "rp": "tesouraria.exemplo.br",
+    "action": "payment.approve",
+    "subject": "invoice-9841",
+    "critical": {
+      "amount_minor": 1845000,
+      "currency": "BRL",
+      "payee_id": "SYNTHETIC-001"
+    },
+    "challenge": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "issued_at": 1795046400,
+    "expires_at": 1795046700
+  },
+  "canonical": "{\"action\":\"payment.approve\",\"challenge\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"critical\":{\"amount_minor\":1845000,\"currency\":\"BRL\",\"payee_id\":\"SYNTHETIC-001\"},\"expires_at\":1795046700,\"issued_at\":1795046400,\"rp\":\"tesouraria.exemplo.br\",\"subject\":\"invoice-9841\",\"v\":1}",
+  "digest": "7dd7fa504e78b7cbc5e468c0169857023aca73fe091239d0937f60148b8dee24",
+  "sensory": {
+    "version": 1,
+    "mesh": "octa",
+    "landmarks": [30, 29, 15],
+    "palette": 15,
+    "pulse": 9,
+    "melody": 4,
+    "chi": 2
+  }
+}
