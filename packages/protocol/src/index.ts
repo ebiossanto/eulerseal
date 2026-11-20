@@ -1,5 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto';
 
+import { canonicalize, normalizeNfc } from './jcs.js';
+
+export { canonicalize, normalizeNfc };
+
 export const PROTOCOL_VERSION = 1 as const;
 export const DOMAIN_SEPARATOR = 'EulerSeal/1\0';
 
@@ -21,32 +25,6 @@ export interface EulerSealEnvelope {
   readonly challenge: string;
   readonly issued_at: number;
   readonly expires_at: number;
-}
-
-function normalize(value: unknown): unknown {
-  if (typeof value === 'string') return value.normalize('NFC');
-  if (typeof value === 'boolean') return value;
-  if (Number.isSafeInteger(value)) return value;
-  if (Array.isArray(value)) return value.map(normalize);
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([key, item]) => {
-          if (item === null || item === undefined) throw new TypeError('null/undefined proibido');
-          return [key.normalize('NFC'), normalize(item)];
-        }),
-    );
-  }
-  throw new TypeError('tipo nao permitido');
-}
-
-/**
- * Protótipo de JSON canônico simplificado (PROTOCOL.md §2).
- * Produção deve adotar RFC 8785 (JCS) ou CBOR determinístico antes do lançamento.
- */
-export function canonicalize(value: unknown): string {
-  return JSON.stringify(normalize(value));
 }
 
 /** D = SHA-256("EulerSeal/1\0" || canonicalEnvelope) (PROTOCOL.md §3). */
@@ -71,10 +49,10 @@ export function newEnvelope(params: {
 }): EulerSealEnvelope {
   return {
     v: PROTOCOL_VERSION,
-    rp: params.rp,
-    action: params.action,
-    subject: params.subject,
-    critical: params.critical,
+    rp: normalizeNfc(params.rp) as string,
+    action: normalizeNfc(params.action) as string,
+    subject: normalizeNfc(params.subject) as string,
+    critical: normalizeNfc(params.critical) as CriticalPaymentFields,
     challenge: createChallenge(),
     issued_at: params.now,
     expires_at: params.now + ENVELOPE_TTL_SECONDS,

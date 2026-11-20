@@ -19,7 +19,7 @@ Campos mínimos:
 
 ## 2. Canonicalização
 
-O protótipo implementa JSON canônico simplificado: chaves ordenadas, inteiros seguros, strings Unicode NFC e proibição de `null`, floats e chaves duplicadas. Produção deve adotar RFC 8785 (JCS) ou CBOR determinístico e publicar vetores oficiais.
+O protocolo usa RFC 8785 (JCS): chaves ordenadas por unidades de código UTF-16, apenas inteiros seguros (I-JSON), escape mínimo e nenhuma normalização Unicode na serialização. A normalização Unicode NFC é aplicada na fronteira de entrada do envelope (`normalizeNfc`), não no serializador. Vetores dourados em `tests/vectors/`.
 
 ## 3. Digest
 

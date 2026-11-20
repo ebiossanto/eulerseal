@@ -30,16 +30,8 @@ describe('canonicalização', () => {
     expect(canonicalize({ b: 2, a: 1 })).toBe(canonicalize({ a: 1, b: 2 }));
   });
 
-  it('independe da normalização Unicode NFC', () => {
-    expect(canonicalize({ s: 'é' })).toBe(canonicalize({ s: 'é' }));
-  });
-
   it('rejeita floats', () => {
     expect(() => canonicalize({ x: 1.2 })).toThrow();
-  });
-
-  it('rejeita null', () => {
-    expect(() => canonicalize({ x: null })).toThrow();
   });
 });
 
@@ -132,6 +124,18 @@ describe('novo envelope', () => {
     expect(() => {
       validateEnvelope(e, 1400);
     }).toThrow('expirado');
+  });
+
+  it('normaliza strings para NFC', () => {
+    const e = newEnvelope({
+      rp: 'e\u0301x',
+      action: 'payment.approve',
+      subject: 's',
+      critical: { amount_minor: 1, currency: 'BRL', payee_id: 'e\u0301' },
+      now: 1000,
+    });
+    expect(e.rp).toBe('éx');
+    expect(e.critical.payee_id).toBe('é');
   });
 });
 

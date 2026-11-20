@@ -44,7 +44,7 @@ Before marking a task complete:
 
 ## Required tests
 
-- Canonicalization equivalence across key order and Unicode normalization.
+- Canonicalization equivalence across key order (RFC 8785 JCS), byte-exact serialization, and NFC normalization at the input boundary.
 - Any critical-field mutation changes the digest.
 - Replay, expiry, RP ID/origin mismatch, downgrade, malformed challenge.
 - Deterministic codeword mapping and minimum code distance.
